@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# Recordings and extracted frames stay out of Git and the ZIP
+recordings/
+downloads/
+work/
+*.mp4
+*.mkv
+*.webm
+*.mov
