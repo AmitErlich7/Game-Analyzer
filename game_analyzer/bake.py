@@ -90,3 +90,9 @@ def fit_bake_model(durations: list[float], scores: list[float]) -> BakeModel:
         raise ValueError("need at least two different oven times to fit a line")
     slope, intercept = np.polyfit(durations, scores, 1)
     return BakeModel(float(intercept), float(slope))
+
+
+# Line fitted on the four orders in the two recordings used to build the analyzer
+# (see scripts/eval_bake.py): about -2.2 points per second, 100 at about 21.8 s.
+# All four bakes were 22 s or longer, so shorter bakes are extrapolated.
+DEFAULT_BAKE_MODEL = BakeModel(intercept=148.5, slope=-2.22)

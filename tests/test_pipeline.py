@@ -43,3 +43,13 @@ def test_cli_writes_report(synthetic_video, tmp_path):
     data = json.loads(out.read_text())
     assert data["recording"] == "clip.mp4"
     assert data["frames_analysed"] == 3
+
+
+def test_cli_on_non_game_video_reports_no_orders(synthetic_video, tmp_path):
+    out = tmp_path / "report.json"
+    code = main([str(synthetic_video), "--work-dir", str(tmp_path / "w"),
+                 "--output", str(out), "--no-game-scores"])
+    assert code == 0
+    data = json.loads(out.read_text())
+    assert data["orders"] == []
+    assert any("oven" in n for n in data["notes"])
