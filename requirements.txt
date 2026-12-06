@@ -1,3 +1,5 @@
 numpy>=1.26
 opencv-python>=4.9
+# Windows built-in OCR, used to read the score tiles (Windows only)
+winocr>=0.0.1; sys_platform == "win32"
 pytest>=8.0
