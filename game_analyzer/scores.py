@@ -163,3 +163,38 @@ def vote_scores(readings: list[Scores]) -> Scores | None:
         return None
     cols = list(zip(*(r.as_tuple() for r in readings)))
     return Scores(*(Counter(c).most_common(1)[0][0] for c in cols))
+
+
+@dataclass(frozen=True)
+class ServeResult:
+    start: float   # first timestamp at which the four tiles were readable
+    end: float
+    scores: Scores
+    frames: int
+
+
+def read_serve_results(frames) -> list[ServeResult]:
+    """Group consecutive frames that show the score tiles and vote their values.
+
+    `frames` is an iterable of (timestamp, BGR image) in time order.
+    """
+    results: list[ServeResult] = []
+    run: list[tuple[float, Scores]] = []
+
+    def flush() -> None:
+        if run:
+            voted = vote_scores([s for _, s in run])
+            if voted is not None:
+                results.append(ServeResult(run[0][0], run[-1][0], voted, len(run)))
+            run.clear()
+
+    for t, image in frames:
+        boxes, _ = find_tiles(image)
+        if boxes is None:
+            flush()
+            continue
+        reading = read_scores(image)
+        if reading is not None:
+            run.append((t, reading))
+    flush()
+    return results
